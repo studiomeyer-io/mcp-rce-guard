@@ -6,6 +6,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- `mcp-rce-guard` and `mcp-rce-guard-server` work through `npx`, a global install and MCP clients. Both exited without output whenever they were started through the link npm creates. Running the files in `dist` directly was not affected.
+- Importing `mcp-rce-guard/server` from a program that is itself called `server.js` no longer starts the server.
+
 ### Dependency maintenance
 
 - Refresh compatible locked SDK, request-parser, URI/IP, Zod4 and test dependencies to their checked patched versions.

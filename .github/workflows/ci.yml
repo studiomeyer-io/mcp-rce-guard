@@ -23,6 +23,26 @@ jobs:
       - run: npx tsc -p tsconfig.build.json --noEmit
       - run: npm run build
       - run: npm test
+      - name: Start the installed commands the way npm links them
+        # Up to 0.1.1 every check ran the files in dist directly, and nobody
+        # noticed that the installed commands exited without doing anything.
+        run: |
+          set -euo pipefail
+          packages=$(mktemp -d)
+          npm pack --silent --pack-destination "$packages"
+          version=$(node -p "require('./package.json').version")
+          cd "$(mktemp -d)"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$packages"/*.tgz
+          test "$(node_modules/.bin/mcp-rce-guard --version)" = "$version"
+          init='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}'
+          for command in "mcp-rce-guard serve" mcp-rce-guard-server; do
+            answer=$(echo "$init" | node_modules/.bin/$command)
+            case "$answer" in
+              *'"serverInfo"'*) echo "$command answers" ;;
+              *) echo "$command gave no answer"; exit 1 ;;
+            esac
+          done
 
   # MCP-Spec smoke (Plan §Test-Plan): Inspector tool-list roundtrip +
   # mcp-protocol-validator green. ubuntu-only to keep CI matrix lean; the

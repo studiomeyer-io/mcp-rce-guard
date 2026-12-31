@@ -27,6 +27,7 @@ import { scanCveReplayTool } from "./tools/scanCve.js";
 import { trackCanaryTool } from "./tools/trackCanary.js";
 import { injectEgressPolicyTool } from "./tools/injectEgress.js";
 import { getAuditLogTool } from "./tools/getAuditLog.js";
+import { isMainModule } from "./is-main.js";
 import { NAME, VERSION } from "./version.js";
 
 interface ToolResult {
@@ -197,16 +198,7 @@ export async function main(): Promise<void> {
   );
 }
 
-const isDirect = (() => {
-  try {
-    const argvUrl = `file://${process.argv[1]}`;
-    return argvUrl === import.meta.url || process.argv[1]?.endsWith("server.js");
-  } catch {
-    return false;
-  }
-})();
-
-if (isDirect) {
+if (isMainModule(import.meta.url)) {
   main().catch((e) => {
     process.stderr.write(`[mcp-rce-guard] fatal: ${(e as Error).message}\n`);
     process.exit(1);
