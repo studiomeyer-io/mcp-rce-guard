@@ -4,7 +4,12 @@ All notable changes to `mcp-rce-guard` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.2] - 2027-01-01
+
+### Fixed
+
+- `mcp-rce-guard` and `mcp-rce-guard-server` work through `npx`, a global install and MCP clients. Both exited without output whenever they were started through the link npm creates. Running the files in `dist` directly was not affected.
+- Importing `mcp-rce-guard/server` from a program that is itself called `server.js` no longer starts the server.
 
 ### Dependency maintenance
 

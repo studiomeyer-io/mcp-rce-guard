@@ -19,6 +19,7 @@ import { buildSandboxProfile } from "./isolation/sandbox-exec.js";
 import { buildCgroupSpec } from "./isolation/cgroups.js";
 import { IsolationProfileSchema } from "./types.js";
 import { resolveProfile } from "./trust-tiers.js";
+import { isMainModule } from "./is-main.js";
 import { NAME, VERSION } from "./version.js";
 import type { CveId } from "./types.js";
 import { main as serverMain } from "./server.js";
@@ -108,15 +109,7 @@ program
     process.stdout.write(JSON.stringify(out, null, 2) + "\n");
   });
 
-const isDirect = (() => {
-  try {
-    return process.argv[1]?.endsWith("cli.js") ?? false;
-  } catch {
-    return false;
-  }
-})();
-
-if (isDirect) {
+if (isMainModule(import.meta.url)) {
   // No args → serve. Matches the behavior of `mcp-rce-guard-server` bin.
   if (process.argv.length <= 2) {
     serverMain().catch((e: unknown) => {
